@@ -9,15 +9,19 @@ float params[P_COUNT];
 const param_info_t param_info[P_COUNT] = {
     // A gearbox sold as 100:1 is listed as 99.548:1. Check the real one.
     PAIR("gear", 99.548f, 99.548f, 1, 1000, "gearbox ratio"),
-    PAIR("drive", 2, 1, 0.1f, 20, "extra gears after the gearbox"),
-    PAIR("motor_inv", 0, 0, 0, 1, "1 reverses the motor"),
+    // Printed gears in the CAD draft: 30:22 teeth for azimuth, 77:22 for tilt.
+    // The tilt pair meshes on the outside, which reverses the motor.
+    PAIR("drive", 30.0f / 22, 77.0f / 22, 0.1f, 20, "extra gears after the gearbox"),
+    PAIR("motor_inv", 0, 1, 0, 1, "1 reverses the motor"),
     PAIR("sens_on", 1, 1, 0, 1, "0 runs without the angle sensor, for bench tests"),
     PAIR("sens_inv", 0, 0, 0, 1, "1 reverses the sensor"),
     PAIR("sens_zero", 0, 0, -360, 360, "set by !CAL"),
     PAIR("cal", 0, 0, 0, 1, "set by !CAL"),
     PAIR("min", -200, 0, -270, 270, "lower limit, degrees"),
     PAIR("max", 200, 180, -270, 270, "upper limit, degrees"),
-    PAIR("vmax", 10, 10, 0.1f, 15, "top speed, degrees/s"),
+    // Tilt is geared down more. Faster than about 6 would ask too many motor
+    // turns for 12 V.
+    PAIR("vmax", 10, 6, 0.1f, 15, "top speed, degrees/s"),
     PAIR("amax", 10, 10, 0.5f, 60, "acceleration, degrees/s2"),
     // Full current could overload the gearbox. See "Motor current" in README.md
     // before raising this maximum.

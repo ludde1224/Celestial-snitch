@@ -145,7 +145,8 @@ static bool ready(void) { return !head_not_ready(AZ) && !head_not_ready(EL); }
 
 static void send_goal(int i) {
     axis_t *a = &head_axis[i];
-    motion_go(&a->m, to_steps(i, a->goal), a->speed * spd(i), PA(i, AMAX) * spd(i));
+    float v = fminf(a->speed * spd(i), 0.9f * TICK_HZ); // one step a tick at most
+    motion_go(&a->m, to_steps(i, a->goal), v, PA(i, AMAX) * spd(i));
     a->follow = true;
 }
 

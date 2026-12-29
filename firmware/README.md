@@ -62,8 +62,8 @@ lines with Enter; the Pico does not echo.
    answer, so both drivers must be connected even if only one has a motor.
 3. Without sensors: `!SET az.sens_on 0`, `!SET el.sens_on 0`, `!CAL AZ 0`,
    `!CAL EL 0`.
-4. `AZ190 EL0` turns azimuth by 10 degrees, which is 20 at the gearbox shaft
-   because of the 2:1 gears. `SA SE` stops.
+4. `AZ190 EL0` turns azimuth by 10 degrees, which is about 13.6 at the gearbox
+   shaft because of the 30:22 gears. Tilt turns the shaft 3.5 times as far. `SA SE` stops.
 5. `!STAT` shows "step loop delay". It should stay well under 100 us.
 6. If the motor turns the wrong way, `!SET az.motor_inv 1` after `!RELEASE`.
 
@@ -79,6 +79,12 @@ lines with Enter; the Pico does not echo.
 
 If motor and sensor turn opposite ways, the head stops after 6 degrees with
 "motor and sensor disagree".
+
+The gear ratios are settings: `az.drive` is 30/22 and `el.drive` is 77/22, from
+the CAD draft. The tilt motor is reversed (`el.motor_inv 1`) because its gears
+mesh on the outside. If the head changes, `!SET` the new ratio. Tilt is limited
+to 6 degrees/s, because at 12 V the motor is estimated to run out of speed not
+far above that.
 
 ## Commands
 
@@ -104,10 +110,10 @@ tolerance, about 1 degree, so the head gets regular updates.
 - **Two ways to point.** The head can also turn half way round and tilt over
   the top. It picks the quicker way, and early in a pass it changes way if
   azimuth would otherwise run into its limit. `!SET flip 0` turns this off.
-  On 827 simulated passes (real orbits, 30 days, imperfect gears) 825 stayed
-  within 9 degrees once the satellite was 10 degrees up. Two nearly overhead
-  passes were off by up to 17 degrees for 10 seconds. A change of way takes
-  about 20 seconds, during which the antenna points elsewhere.
+  On 827 simulated passes (real orbits, 30 days, imperfect gears) the head
+  stayed within 10 degrees once the satellite was 10 degrees up, apart from
+  half a second at 10.1 degrees on one pass. A change of way takes about 30
+  seconds, during which the antenna points elsewhere.
 - **Azimuth goes from -200 to 200** around the untwisted cable. There is no
   mechanical stop, so these limits exist only in firmware.
 - **Restart.** Within 160 degrees of centre the sensor is enough. Nearer the
@@ -129,6 +135,10 @@ lists 3 Nm as the gearbox's highest permitted torque. An estimated 0.4 Nm motor
 at 184 mA, through 99.5:1 at 70 % efficiency, gives roughly 2.5 to 4 Nm when
 blocked. This is an estimate, so measure before raising it. Settings stop at
 300 mA.
+
+The printed gears in the CAD draft were estimated for 3.3 Nm on the gearbox
+shaft, with little or no margin if printed badly. That is another reason to
+keep the limit low.
 
 If the motor stalls in normal use, first lower `az.amax`.
 

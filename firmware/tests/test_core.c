@@ -313,6 +313,12 @@ static void test_calibration(void) {
     CHECK(ok("!SET az.gear 100"));
     sim_run(100);
     NEAR(head_pos(AZ), 25, 0.3);
+    // More steps than the step loop can make: slower, but still on target.
+    CHECK(ok("!SET el.vmax 15"));
+    sim_run(1500);
+    sim_cmd("AZ100 EL80");
+    sim_run(9000);
+    CHECK(miss(100, 80) < 0.4 && ok("!RELEASE"));
     CHECK(ok("!SET az.sens_inv 1") && !PA(AZ, CAL));
     sim_run(200);
     CHECK(ok("!CAL AZ 25") && ok("!SAVE"));
@@ -390,7 +396,7 @@ static void test_passes(void) {
     printf("24 passes: worst error %.1f degrees above 10 degrees elevation, "
            "at most %.0f s spent changing ways below it\n", all, most);
     CHECK(all < 5);
-    CHECK(most < 25);
+    CHECK(most < 35); // half a turn of tilt at 6 degrees/s takes 30 s
 }
 
 int main(int argc, char **argv) {
