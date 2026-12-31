@@ -1,0 +1,32 @@
+name: firmware
+on:
+  push:
+    branches: [main]
+    paths: [firmware/**, .github/workflows/firmware.yml]
+  pull_request:
+    paths: [firmware/**, .github/workflows/firmware.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build libhamlib-utils
+      - run: cmake -S firmware -B host -G Ninja -DGUNGNIR_HOST=ON && ninja -C host
+      - run: ctest --test-dir host --output-on-failure
+      - run: firmware/tests/test_rotctld.sh host/gungnir-sim
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        board: [pico, pico2]
+        can: ["OFF", "ON"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - run: cmake -S firmware -B build -G Ninja -DPICO_BOARD=${{ matrix.board }} -DGUNGNIR_CAN=${{ matrix.can }} && ninja -C build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gungnir-${{ matrix.board }}-can-${{ matrix.can }}
+          path: build/gungnir.uf2
