@@ -29,7 +29,7 @@ const param_info_t param_info[P_COUNT] = {
     {"north", 180, -360, 360, "compass heading at azimuth cable centre"},
     {"flip", 1, 0, 1, "1 lets the head tilt over the top by itself"},
     {"release_s", 10, 0, 3600, "seconds until idle motors switch off, 0 = never"},
-    {"fault_deg", 6, 1, 30, "motor and sensor disagreement that stops the head"},
+    {"fault_deg", 9, 1, 30, "motor and sensor disagreement that stops the head"},
     {"park_el", 90, 0, 180, "tilt when parked"},
 };
 

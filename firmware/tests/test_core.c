@@ -213,8 +213,16 @@ static void test_not_ready(void) {
 }
 
 static void test_faults(void) {
+    // A reversed tilt motor starting level leaves the range before motor and
+    // sensor disagree enough. It must stop there too.
+    ready_at(0, 0);
+    sim_axis[EL].wrong_way = true;
+    sim_cmd("AZ300 EL90");
+    sim_run(6000);
+    CHECK(head_axis[EL].faults & FAULT_RANGE);
+    CHECK(sim_axis[EL].axis > -8 && !motion_moving(&head_axis[EL].m));
     for (int k = 0; k < 6; k++) {
-        ready_at(0, 0);
+        ready_at(0, k == 5 ? 45 : 0);
         int i = k & 1 ? EL : AZ;
         if (k == 5) sim_axis[EL].wrong_way = true;
         sim_cmd("AZ300 EL90");

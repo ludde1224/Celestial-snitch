@@ -77,8 +77,8 @@ lines with Enter; the Pico does not echo.
 4. Point the antenna at a landmark and give its compass direction: `!NORTH 215`.
 5. `!SAVE`.
 
-If motor and sensor turn opposite ways, the head stops after 6 degrees with
-"motor and sensor disagree".
+If motor and sensor turn opposite ways, the head stops within about 10 degrees
+with "motor and sensor disagree", or "outside limits" near the end of the range.
 
 The gear ratios are settings: `az.drive` is 30/22 and `el.drive` is 77/22, from
 the CAD draft. The tilt motor is reversed (`el.motor_inv 1`) because its gears
@@ -125,6 +125,11 @@ tolerance, about 1 degree, so the head gets regular updates.
   them on.
 - **Faults** switch the affected motor off and stop the other: sensor lost,
   motor and sensor disagree, or driver silent, hot, shorted or restarted.
+- **Disagreement limit.** Motor and sensor may differ by 9 degrees
+  (`fault_deg`) before the head stops. It must be larger than the play in the
+  gears: the motor seller lists up to 6.3 degrees at the gearbox shaft, about
+  4.6 at the azimuth axis, and the printed gears add to that. Revisit it once
+  the real play and the torque of a blocked axis are measured.
 - **Losing USB does not stop a move.** The head finishes the last target.
 
 ## Motor current
